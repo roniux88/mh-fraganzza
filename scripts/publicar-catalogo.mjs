@@ -22,6 +22,14 @@ const PUBLIC_COLUMNS = ['id', 'perfume', 'marca', 'categoria', 'descripcion', 'p
 const normalize = (value) =>
   String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+// En el hosting (Vercel, etc.) el Excel no existe porque datos/ no se sube a GitHub:
+// en ese caso se usa el perfumes.json que ya está en el repositorio.
+if (!existsSync(SOURCE)) {
+  if (!existsSync(TARGET)) throw new Error(`No existe ${SOURCE} ni ${TARGET}`);
+  console.log(`ℹ No se encontró ${SOURCE}: se usa el catálogo ya publicado (${TARGET}).`);
+  process.exit(0);
+}
+
 const sheets = await readXlsxFile(SOURCE);
 const sheet = SHEETS.map((name) => sheets.find((s) => s.sheet === name)).find(Boolean);
 if (!sheet) throw new Error(`No existe la hoja "${SHEETS[0]}" en ${SOURCE}`);
