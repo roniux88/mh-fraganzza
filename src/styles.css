@@ -1,1 +1,198 @@
-/* You can add global styles to this file, and also import other style files */
+/* =====================================================================
+   ESTILOS GLOBALES
+   Orden: 1. Tailwind · 2. Tema · 3. Base · 4. Utilidades de marca
+          5. Animaciones · 6. Accesibilidad
+   Los estilos propios de cada sección viven en su componente;
+   aquí solo va lo que se repite en varias partes.
+   ===================================================================== */
+
+
+/* ===== 1. TAILWIND ===== */
+@import "tailwindcss";
+
+
+/* ===== 2. TEMA (design tokens) ===== */
+/* Cada variable crea clases de Tailwind: --color-gold → text-gold, bg-gold, border-gold/30… */
+@theme {
+  /* Tipografías:
+     - brand: romana en mayúsculas, como las letras del logo (títulos, nombres, marca)
+     - display: serif clásica con cursiva elegante (palabras destacadas, precios)
+     - sans: geométrica limpia para el texto */
+  --font-brand: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-display: "Cormorant Garamond", "Didot", Georgia, serif;
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+
+  /* Neutros de la marca */
+  --color-night: #070605;      /* negro cálido: hero y pie de página */
+  --color-night-2: #120f0b;    /* superficie sobre negro */
+  --color-ivory: #f7f2ea;      /* marfil: secciones claras */
+  --color-cream: #efe6d8;
+
+  /* Dorado metálico del logo: el acento de todo el sitio */
+  --color-gold: #d4a646;
+  --color-gold-light: #f3d98a;
+  --color-gold-deep: #9a6b1f;
+
+  /* Colores de cada colección */
+  --color-him: #0f1622;        /* azul noche */
+  --color-him-2: #1a2434;
+  --color-her: #f4e6e3;        /* rosa empolvado */
+  --color-her-2: #b4707c;      /* rosa antiguo */
+
+  /* Curva de animación usada en todo el sitio: arranca rápido y frena suave */
+  --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+/* ===== 3. BASE ===== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 118px; /* deja sitio al header fijo (cinta + menú) al saltar a una sección */
+}
+
+body {
+  @apply bg-night font-sans text-[17px] leading-relaxed font-light text-stone-300 antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  @apply font-brand font-medium;
+  letter-spacing: 0.01em;
+  line-height: 1.08;
+}
+
+/* Las palabras destacadas de los títulos van en cursiva clásica (Cinzel no tiene cursiva) */
+:is(h1, h2, h3) em {
+  @apply font-display font-normal italic;
+  letter-spacing: 0;
+}
+
+::selection {
+  @apply bg-gold text-night;
+}
+
+:focus-visible {
+  @apply rounded-sm outline-1 outline-offset-4 outline-gold;
+}
+
+button {
+  cursor: pointer;
+}
+
+
+/* ===== 4. UTILIDADES DE MARCA ===== */
+/* Van en la capa "components" para que las clases de Tailwind (hidden, px-5…) puedan sobrescribirlas */
+@layer components {
+
+/* Texto con el dorado metálico del logo, con un brillo que cruza lentamente */
+.gold-text {
+  background: linear-gradient(100deg, #8a5e18 0%, #f0c060 22%, #d4a646 40%, #fff0a8 52%, #d4a646 64%, #a8781f 82%, #f0c060 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+
+/* Botón principal: dorado con un destello que cruza al pasar el ratón */
+.btn-gold {
+  @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3 text-[15px] font-normal tracking-wide text-night;
+  background: linear-gradient(160deg, #fff0a8 0%, #f0c060 22%, #d4a646 52%, #a87b2a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.7), inset 0 -1px 0 rgba(90, 60, 10, 0.4);
+  transition: transform 0.4s var(--ease-lux), box-shadow 0.4s var(--ease-lux);
+}
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-lux);
+}
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -12px rgba(212, 166, 70, 0.7);
+}
+.btn-gold:hover::after {
+  transform: translateX(120%);
+}
+
+/* Botón de contorno fino */
+.btn-line {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border px-7 py-3 text-[15px] tracking-wide;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: border-color 0.3s, background-color 0.3s;
+}
+.btn-line:hover {
+  border-color: var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+}
+
+/* Línea dorada con un rombo en el centro, usada como separador */
+.ornament {
+  @apply flex items-center gap-3 text-gold;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.ornament::after {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+} /* fin @layer components */
+
+
+/* ===== 5. ANIMACIONES ===== */
+
+/* Aparición al hacer scroll (directiva appReveal) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1s var(--ease-lux), transform 1s var(--ease-lux);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Entrada de las tarjetas al cambiar de página o de filtro (animate.enter) */
+.card-in {
+  animation: card-in 0.8s var(--ease-lux) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes shimmer {
+  to { background-position: -250% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ===== 6. ACCESIBILIDAD ===== */
+/* Si el usuario pidió menos movimiento en su sistema, se apagan las animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+}
